@@ -4,7 +4,8 @@ export const CreateBookBody= z.strictObject({
     // id: z.coerce.number().int().positive(),
     title: z.string().min(2, "Title must be at 2 characters"),
     authorId: z.coerce.number().int().positive(),
-    price: z.number()
+    price: z.number(),
+    ownerId: z.coerce.number().int().positive()
 })
 
 export const UpdateBookBody = CreateBookBody.partial().refine(

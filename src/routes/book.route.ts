@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { createBook, getBook, getBooks } from "../controllers/books.controller.ts";
+import { createBook, deleteBook, getBook, getBooks, updateBook } from "../controllers/books.controller.ts";
+import { checkOwnership, requireAuth } from "../middleware/auth.ts";
 
 
 const book = Router();
@@ -10,9 +11,12 @@ book.get("/", (req, res) => {
     })
 })
 book.get("/all", getBooks)
-
-book.post("/new", createBook);
 book.get("/find", getBook);
+
+book.use(requireAuth)
+book.post("/new", createBook);
+book.patch("/update",checkOwnership, updateBook);
+book.delete("/delete", deleteBook);
 
 
 

@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -12,17 +7,38 @@ datasource db {
   provider = "postgresql"
 }
 
-
 model Author {
-  id        Int      @id @default(autoincrement())
-  name      String
-  books     Book[]
+  id    Int    @id @default(autoincrement())
+  name  String
+  books Book[]
 }
 
 model Book {
+  id       Int     @id @default(autoincrement())
+  title    String
+  authorId Int
+  price    Decimal @db.Decimal(10, 2)
+  ownerId  Int
+  author   Author  @relation(fields: [authorId], references: [id])
+  owner    User    @relation(fields: [ownerId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  name         String?
+  passwordHash String
+  role         String    @default("USER")
+  books        Book[]
+  sessions     Session[]
+}
+
+model Session {
   id        Int      @id @default(autoincrement())
-  title     String
-  author    Author   @relation(fields: [authorId], references: [id])
-  authorId  Int
-  price     Decimal  @db.Decimal(10, 2)
+  tokenHash String   @unique
+  userId    Int
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id])
 }

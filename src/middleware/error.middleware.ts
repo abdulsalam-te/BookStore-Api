@@ -17,6 +17,13 @@ export function errorHandler(err: Error, req: Request, res: Response, next: Next
                 error: err.message
             })
         }
+        if(err.code === "P2025"){
+            return res.status(404).json({
+                message: "Not Found",
+                error: err.message
+            })
+        }
+        
         return res.status(400).json({
             message: "Bad Request",
             error: err.message
