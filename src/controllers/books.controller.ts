@@ -3,39 +3,33 @@ import {
   addBook,
   delBook,
   findAllBooks,
-  findById,
-  UpdateBook,
+  findBookById,
+  updateBook,
 } from "../services/books.service.ts";
-import { AppError } from "../common/App-error.ts";
-import { addAuthor } from "../services/authors.service.ts";
+import {
+  CreateBookBody,
+  getBookQuerySchema,
+  UpdateBookBody,
+} from "../validations/book.validation.ts";
 
 export async function createBook(
   req: Request,
   res: Response,
   next: NextFunction,
 ) {
-  const { title, price, authorId, name } = req.body;
+  const input = CreateBookBody.safeParse(req.body);
+  if (!input.success)
+    return res.status(400).json({
+      code: "error",
+      message: "Invalid book data",
+      errors: input.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
+    });
   const ownerId = (req as any).user.id;
-  // if(!name || name.trim() === ""){
-  //   return next(AppError.badRequest("name of author is required"));
-  // }
-  if (!title || title.trim() === "") {
-    return next(AppError.badRequest("title is required"));
-  }
-  if (!authorId) {
-    return next(AppError.badRequest("authorId is required"));
-  }
-  if (typeof price !== "number") {
-    return next(AppError.badRequest("price must be a positive number"));
-  }
-  // let authorId: number = authorid;
   try {
-  //   if(name){
-  //     const author = await addAuthor({name});
-  //     authorId = author.id;
-  //   }
-    
-    const book = await addBook({ title, authorId, price, ownerId });
+    const book = await addBook(ownerId, input.data);
     res.status(201).json({
       success: true,
       message: "Book successfully created",
@@ -47,9 +41,9 @@ export async function createBook(
 }
 
 export async function getBook(req: Request, res: Response, next: NextFunction) {
-  const id = Number(req.query.id);
   try {
-    const book = await findById(id);
+    const id = req.params.id as string;
+    const book = await findBookById(id);
     res.status(200).json({
       success: true,
       message: "Book successfully retrieved",
@@ -60,14 +54,24 @@ export async function getBook(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-export async function updateBook(
+export async function updateBookctrl(
   req: Request,
   res: Response,
   next: NextFunction,
 ) {
-  const id = Number(req.query.id);
+  const id = req.params.id as string;
   try {
-    const book = await UpdateBook(id, req.body);
+    const input = UpdateBookBody.safeParse(req.body);
+    if (!input.success)
+      return res.status(400).json({
+        code: "error",
+        message: "Invalid book data",
+        errors: input.error.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: issue.message,
+        })),
+      });
+    const book = await updateBook(id, input.data);
     res.status(200).json({
       success: true,
       message: "Book successfully updated",
@@ -84,7 +88,7 @@ export async function deleteBook(
   res: Response,
   next: NextFunction,
 ) {
-  const id = Number(req.query.id);
+  const id = req.params.id as string;
   try {
     const book = await delBook(id);
     res.status(204).json({
@@ -101,10 +105,18 @@ export async function getBooks(
   res: Response,
   next: NextFunction,
 ) {
-  const limit = req.query.limit ? Number(req.query.limit) : undefined;
-  const authorId = req.query.authorId ? Number(req.query.authorId) : undefined;
   try {
-    const books = await findAllBooks({ authorId, limit });
+    const input = getBookQuerySchema.safeParse(req.query);
+    if (!input.success)
+      return res.status(400).json({
+        code: "error",
+        message: "Invalid book data",
+        errors: input.error.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: issue.message,
+        })),
+      });
+    const books = await findAllBooks(input.data);
     res.status(200).json({
       success: true,
       message: "Books retrived successfully",

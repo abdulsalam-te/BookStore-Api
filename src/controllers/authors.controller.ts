@@ -1,5 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { addAuthor, deleteAuthor, findAuthors, getAuthorById, updateAuthor } from "../services/authors.service.ts";
+import { UpdateBookBody } from "../validations/book.validation.ts";
+import { updateAuthorBody } from "../validations/author.validation.ts";
 
 export async function createAuthor(req: Request, res: Response, next: NextFunction){
     const name = req.body.name;
@@ -31,10 +33,7 @@ export async function getAuthors(req: Request, res: Response, next: NextFunction
 };
 
 export async function getAuthor(req: Request, res: Response, next: NextFunction){
-    const id = Number(req.params.id);
-    if(Number.isNaN(id)){
-        return res.status(400).json({message: "Invalid author ID"});
-    };
+    const id = req.params.id as string;
     try {
         const author = await getAuthorById(id);
         res.status(200).json({
@@ -47,21 +46,19 @@ export async function getAuthor(req: Request, res: Response, next: NextFunction)
 };
 
 export async function UpdateAuthor(req: Request, res: Response, next: NextFunction){
-    const id = Number(req.params.id);
-    if(Number.isNaN(id)){
-        return res.status(400).json({message: "Invalid author ID"})
-    }
-    const name = req.body.name;
-    if(!name){
-        return res.status(400).json({message: "Name is required"});
-    };
+    const id = req.params.id as string;
     try {
-        const author = await getAuthorById(id);
-        if(!author){
-            return res.status(404).json({message: "Author not found"});
-        };
+       const input = updateAuthorBody.safeParse(req.body);
+       if(!input.success) return res.status(400).json({
+        code: "error",
+        message: "Invalid Author data",
+        errors: input.error.issues.map(issue => ({
+            field: issue.path.join("."),
+            message: issue.message
+        }))
+       })
         
-       const updatedAuthor = await updateAuthor(id, {name});
+       const updatedAuthor = await updateAuthor(id,input.data);
         res.status(200).json({
             success: true,
             message: "Author successfully updated",
@@ -72,12 +69,8 @@ export async function UpdateAuthor(req: Request, res: Response, next: NextFuncti
 };
 
 export async function DeleteAuthor(req: Request, res: Response, next: NextFunction){
-    const id = Number(req.params.id);
+    const id = req.params.id as string;
     try {
-        const author = await getAuthorById(id);
-        if(!author){
-            return res.status(404).json({message: "Author not found"});
-        };
         await deleteAuthor(id);
         res.status(204).json({
             success: true,

@@ -1,0 +1,47 @@
+# Use postgres/example user/password credentials
+
+services:
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: BookStore
+    restart: always
+    shm_size: 128mb # 💡 Uncommented for stability
+    environment:
+      POSTGRES_USER: bookstore
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bookstore-db
+
+    ports:
+      - 5432:5432 #
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./data:/docker-entrypoint-initdb.d
+
+    healthcheck:
+      # 💡 Fixed: Hardcoded the user and database to match your custom environment variables perfectly
+      test: ["CMD-SHELL", "pg_isready -U bookstore -d bookstore-db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin_bookstore
+    ports:
+     - 8081:80
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@admin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?pgadmin password required}
+      PGADMIN_CONFIG_SERVER_MODE: "False" 
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./data:/docker-entrypoint-initdb
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  pgadmin_data:

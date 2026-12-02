@@ -8,37 +8,48 @@ datasource db {
 }
 
 model Author {
-  id    Int    @id @default(autoincrement())
+  id    String    @id @default(cuid())
   name  String
   books Book[]
 }
 
 model Book {
-  id       Int     @id @default(autoincrement())
+  id       String     @id @default(cuid())
   title    String
-  authorId Int
+  authorId String
   price    Decimal @db.Decimal(10, 2)
-  ownerId  Int
+  ownerId  String
   author   Author  @relation(fields: [authorId], references: [id])
   owner    User    @relation(fields: [ownerId], references: [id])
   createdAt DateTime @default(now())
 }
 
 model User {
-  id           Int       @id @default(autoincrement())
+  id           String       @id @default(cuid())
   email        String    @unique
   name         String?
   passwordHash String
   role         String    @default("USER")
   books        Book[]
   sessions     Session[]
+  refreshToken RefreshToken[]
 }
 
 model Session {
-  id        Int      @id @default(autoincrement())
+  id        String      @id @default(cuid())
   tokenHash String   @unique
-  userId    Int
+  userId    String
   createdAt DateTime @default(now())
   expiresAt DateTime
   user      User     @relation(fields: [userId], references: [id])
+}
+
+model RefreshToken {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  tokenHash String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
 }
