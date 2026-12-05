@@ -1,29 +1,27 @@
 import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../common/App-error.ts";
-import { createHash } from "crypto";
-import prisma from "../utils/prisma.ts";
 import { findBookById } from "../services/books.service.ts";
+import { verifyAccessToken } from "../lib/auth.ts";
 
 export async function requireAuth(
   req: Request,
   res: Response,
   next: NextFunction,
 ) {
-  const token = req.cookies?.sid;
-  if (!token) return next(AppError.unauthorized("Not signed in"));
+  const auth = req.headers.authorization;
+  console.log(auth)
+  if (!auth || !auth?.startsWith("Bearer "))
+    return next(AppError.unauthorized("Not signed in"));
 
-  const tokenHash = createHash("sha256").update(token).digest("hex");
-  const session = await prisma.session.findFirst({
-    where: { tokenHash, expiresAt: { gt: new Date() } },
-    include: { user: true },
-  });
-
-  if (!session)
-    return next(AppError.unauthorized("Session invalid or expired"));
-  const { id, name, email, role } = session.user;
-  const user = { id, name, email, role };
-  (req as any).user = user;
-  next();
+  const token = auth.slice("Bearer ".length);
+  console.log(token)
+  try {
+    (req as any).user = verifyAccessToken(token);
+    console.log((req as any).user)
+    next();
+  } catch (error) {
+    next(error);
+  }
 }
 
 export const requireRole = (role: string) => [
@@ -42,11 +40,12 @@ export async function checkOwnership(
   res: Response,
   next: NextFunction,
 ) {
-  const id = req.query.id as string;
+  const id = req.params.id as string;
   const book = await findBookById(id);
-  // console.log("Heleo")
-  // if(!book) return next(AppError.notFound("Book not found"));
-  if (book.ownerId !== (req as any).user.id)
+  const user = (req as any).user;
+  const isOwner = book.ownerId === user.sub;
+  const isAdmin = user.role === "ADMIN";
+  if (!isOwner && !isAdmin)
     return next(
       AppError.forbidden("You are not authorized to access this resource"),
     );

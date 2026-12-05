@@ -11,7 +11,7 @@ export const validate =
     const result = schema.safeParse(req[source]);
     if (!result.success) {
       const first = result.error.issues[0];
-      return next(AppError.badRequest(first.message, String(first.path[0])));
+      return next(AppError.badRequest(first.message, String(first.path.join("."))));
     }
     req[source] = result.data;
     next();

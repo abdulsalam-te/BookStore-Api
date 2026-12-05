@@ -17,19 +17,10 @@ export async function createBook(
   res: Response,
   next: NextFunction,
 ) {
-  const input = CreateBookBody.safeParse(req.body);
-  if (!input.success)
-    return res.status(400).json({
-      code: "error",
-      message: "Invalid book data",
-      errors: input.error.issues.map((issue) => ({
-        field: issue.path.join("."),
-        message: issue.message,
-      })),
-    });
-  const ownerId = (req as any).user.id;
+  
+  const ownerId = (req as any).user.sub;
   try {
-    const book = await addBook(ownerId, input.data);
+    const book = await addBook(ownerId, req.body);
     res.status(201).json({
       success: true,
       message: "Book successfully created",
@@ -61,17 +52,7 @@ export async function updateBookctrl(
 ) {
   const id = req.params.id as string;
   try {
-    const input = UpdateBookBody.safeParse(req.body);
-    if (!input.success)
-      return res.status(400).json({
-        code: "error",
-        message: "Invalid book data",
-        errors: input.error.issues.map((issue) => ({
-          field: issue.path.join("."),
-          message: issue.message,
-        })),
-      });
-    const book = await updateBook(id, input.data);
+    const book = await updateBook(id, req.body);
     res.status(200).json({
       success: true,
       message: "Book successfully updated",

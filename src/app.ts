@@ -2,7 +2,7 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import bookRouter from "./routes/book.route.ts";
 import authorRouter from "./routes/author.route.ts";
-import auth from "./routes/auth.ts";
+import auth from "./routes/auth.route.ts";
 import admin from "./routes/admin.ts";
 import { errorHandler } from "./middleware/error.middleware.ts";
 import { requireAuth } from "./middleware/auth.ts";

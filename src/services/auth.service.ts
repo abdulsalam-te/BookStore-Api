@@ -6,49 +6,39 @@ import type {
   LogInInput,
   SignUpInput,
 } from "../validations/user.validation.ts";
+import { makeAccessToken, REFRESH_MAX_AGE_MS, type Payload, type ROLE } from "../lib/auth.ts";
+import { addUser } from "./user.service.ts";
 
 export async function signup(input: SignUpInput) {
-  const existing = await prisma.user.findUnique({
-    where: { email: input.email },
-  });
-  if (existing) {
-    throw AppError.conflict("User already exists");
-  }
   const passwordHash = await bcrypt.hash(input.password, 10);
-  const user = await prisma.user.create({
-    data: {
-      name: input.name,
-      email: input.email,
-      passwordHash,
-    },
-    select: {
-      id: true,
-      email: true,
-      name: true,
-    },
-  });
+  const {password: _password, ...inp} = input
+  const user = await addUser({passwordHash, ...inp})
   return user;
 }
 
+const DUMMY_HASH = await bcrypt.hash("some-random-string", 10);
 export async function logIn(input: LogInInput) {
-  const user = await prisma.user.findUnique({ where: { email: input.email } });
+const user = await prisma.user.findUnique({where: {email: input.email}})
+    const hashToCheck = user ? user.passwordHash : DUMMY_HASH;
+    const passwordOk = await bcrypt.compare(input.password, hashToCheck);
 
-  const valid =
-    user && (await bcrypt.compare(input.password, user.passwordHash));
-  if (!valid) {
-    throw AppError.unauthorized("Invalid email or password");
-  }
+    if (!user || !passwordOk) {
+      throw AppError.unauthorized("Invalid email or password");
+    }
 
-  const token = randomBytes(32).toString("hex");
-  const tokenHash = createHash("sha256").update(token).digest("hex");
-  await prisma.session.create({
+  const payload: Payload = { sub: user.id, role: user.role as ROLE}
+
+  const rawRefresh = randomBytes(32).toString("hex");
+  const tokenHash = createHash("sha256").update(rawRefresh).digest("hex");
+  await prisma.refreshToken.create({
     data: {
       userId: user.id,
       tokenHash,
-      expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
+      expiresAt: new Date(Date.now() + REFRESH_MAX_AGE_MS),
     },
   });
-  return token;
+  const accessToken = makeAccessToken(payload)
+  return {rawRefresh, accessToken};
 }
 
 export async function logout(token: string) {

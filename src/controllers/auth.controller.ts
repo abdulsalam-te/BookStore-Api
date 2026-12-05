@@ -3,9 +3,10 @@ import { AppError } from "../common/App-error.ts";
 import { logIn, logout, signup } from "../services/auth.service.ts";
 import prisma from "../utils/prisma.ts";
 import {
-  CreateLoginSchema,
+  LoginSchema,
   SignUpSchema,
 } from "../validations/user.validation.ts";
+import { ACCESS_EXPIRES_IN_SECONDS, cookiesOption, REFRESH_COOKIE } from "../lib/auth.ts";
 
 export async function signupUser(
   req: Request,
@@ -13,17 +14,7 @@ export async function signupUser(
   next: NextFunction,
 ) {
   try {
-    const input = SignUpSchema.safeParse(req.body);
-    if (!input.success)
-      return res.status(400).json({
-        code: "error",
-        message: "Invalid Signup data",
-        errors: input.error.issues.map((issue) => ({
-          field: issue.path.join("."),
-          message: issue.message,
-        })),
-      });
-    const user = await signup(input.data);
+    const user = await signup(req.body);
     return res.status(201).json(user);
   } catch (error) {
     next(error);
@@ -36,26 +27,15 @@ export async function loginUser(
   next: NextFunction,
 ) {
   try {
-    const input = CreateLoginSchema.safeParse(req.body);
-    if (!input.success)
-      return res.status(400).json({
-        code: "error",
-        message: "Invalid logIn data",
-        errors: input.error.issues.map((issue) => ({
-          field: issue.path.join("."),
-          message: issue.message,
-        })),
-      });
-    const token = await logIn(input.data);
+   
+    const { rawRefresh, accessToken } = await logIn(req.body);
     return res
       .status(200)
-      .cookie("sid", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-      })
-      .json({ mess: "Hello" });
-  } catch (error) {}
+      .cookie(REFRESH_COOKIE, rawRefresh, cookiesOption)
+      .json({ mess: "Hello", accessToken , expiresAt: ACCESS_EXPIRES_IN_SECONDS});
+  } catch (error) {
+    next(error)
+  }
 }
 
 export async function logoutUser(
@@ -75,7 +55,7 @@ export async function getUser(req: Request, res: Response, next: NextFunction) {
   return res.status(200).json(user);
 }
 
-export async function books(req: Request, res: Response) {
+export async function booksCount(req: Request, res: Response) {
   const books = await prisma.book.count();
   return res.status(200).json(books);
 }

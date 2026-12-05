@@ -47,18 +47,8 @@ export async function getAuthor(req: Request, res: Response, next: NextFunction)
 
 export async function UpdateAuthor(req: Request, res: Response, next: NextFunction){
     const id = req.params.id as string;
-    try {
-       const input = updateAuthorBody.safeParse(req.body);
-       if(!input.success) return res.status(400).json({
-        code: "error",
-        message: "Invalid Author data",
-        errors: input.error.issues.map(issue => ({
-            field: issue.path.join("."),
-            message: issue.message
-        }))
-       })
-        
-       const updatedAuthor = await updateAuthor(id,input.data);
+    try {  
+       const updatedAuthor = await updateAuthor(id,req.body);
         res.status(200).json({
             success: true,
             message: "Author successfully updated",

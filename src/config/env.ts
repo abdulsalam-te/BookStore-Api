@@ -1,4 +1,4 @@
-import "dotenv/config"
+import "dotenv/config";
 import { z } from "zod";
 
 const envSchema = z.object({
@@ -10,11 +10,13 @@ const envSchema = z.object({
     ),
     CORS_ORIGIN: z.string().default("http://localhost:3000"),
     // AUTH_SECRET: z.string().min(32),
-    // ACCESS_CODE: z.string().min(32)
+    ACCESS_CODE: z.string().min(32)
 })
 
 const parsed = envSchema.safeParse({
-    DATABASE_URL: process.env.DATABASE_URL
+    DATABASE_URL: process.env.DATABASE_URL,
+    ACCESS_CODE: process.env.ACCESS_CODE,
+    
 })
 
 if(!parsed.success) {

@@ -6,6 +6,7 @@ import type {
   UpdateBookBodyType,
 } from "../validations/book.validation.ts";
 import prisma from "../utils/prisma.ts";
+import { addAuthor } from "./authors.service.ts";
 
 interface BookBodyType {
   title?: string;
@@ -17,11 +18,12 @@ interface BookBodyType {
   authorId?: string;
 }
 export async function addBook(id: string, data: BookBodyType) {
+  console.log(data)
   try {
     return await prisma.$transaction(async (tx) => {
       let book;
       if (data.mode === "existing") {
-        book = await tx.book.create({
+       const bk = await tx.book.create({
           data: {
             title: data.title!,
             price: new Prisma.Decimal(data.price!),
@@ -29,9 +31,32 @@ export async function addBook(id: string, data: BookBodyType) {
             ownerId: id,
           },
         });
+
+        book = bk;
+
+      } 
+      if(data.mode === "new") {
+        const name = data.author?.name!
+        const author = await addAuthor({name})
+
+        const authorId = author.id;
+        const authorName = author.name;
+
+        const bk = await tx.book.create({
+          data: {
+            title: data.title!,
+            price: new Prisma.Decimal(data.price!),
+            authorId: authorId,
+            ownerId: id,
+          },
+        });
+        book = { authorName, ...bk };
       }
+      return book;
     });
-  } catch (error) {}
+  } catch (error) {
+    throw error;
+  }
 }
 
 export async function findAllBooks(input: GetBookInput) {
