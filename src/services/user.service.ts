@@ -22,8 +22,14 @@ export async function addUser(input: USER){
             email: true
         }
     })
-    console.log("hello")
     return user;
 }
 
+export async function findUser(id: string){
+    const user = await prisma.user.findUnique({ 
+        where: { id}, 
+        select : {id: true, name: true, email: true}});
+    if(!user) throw AppError.unauthorized("Not allowed");
+    return user;
+}
 

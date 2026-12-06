@@ -44,7 +44,7 @@ const user = await prisma.user.findUnique({where: {email: input.email}})
 export async function logout(token: string) {
   try {
     const tokenHash = createHash("sha256").update(token).digest("hex");
-    await prisma.session.deleteMany({ where: { tokenHash } });
+    await prisma.refreshToken.deleteMany({ where: { tokenHash } });
     return { message: "Logged out successfully" };
   } catch (error) {
     throw error;
