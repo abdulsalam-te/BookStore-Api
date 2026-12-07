@@ -9,7 +9,7 @@ export const errorHandler: ErrorRequestHandler = (
   res: Response,
   next: NextFunction,
 ) => {
-  console.error(err)
+  console.error(err);
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       success: false,
@@ -21,26 +21,12 @@ export const errorHandler: ErrorRequestHandler = (
     });
   }
 
-  //     if(err instanceof Prisma.PrismaClientKnownRequestError){
-  //         if(err.code === "P2002"){
-  //             return res.status(409).json({
-  //                 message: "Conflict",
-  //                 error: err.message
-  //             })
-  //         }
-  //         if(err.code === "P2025"){
-  //             return res.status(404).json({
-  //                 message: "Not Found",
-  //                 error: err.message
-  //             })
-  //         }
-
-  //         return res.status(400).json({
-  //             message: "Bad Request",
-  //             error: err.message
-  //         })
-  //     }
-  // console.log(err.message);
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === "P2002")
+      throw AppError.conflict("Resourse alraedy exists");
+    if (err.code === "P2025") throw AppError.notFound("Resoure not found");
+    if (err.code === "P2003") throw AppError.badRequest("Invalid input data");
+  }
   res.status(500).json({
     message: "Internal Server Error",
     error: {

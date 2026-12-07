@@ -6,7 +6,7 @@ import {
   LoginSchema,
   SignUpSchema,
 } from "../validations/user.validation.ts";
-import { ACCESS_EXPIRES_IN_SECONDS, cookiesOption, REFRESH_COOKIE } from "../lib/auth.ts";
+import { ACCESS_EXPIRES_IN_SECONDS, clearCookieOptions, cookiesOption, REFRESH_COOKIE, refreshToken } from "../lib/auth.ts";
 import { findUser } from "../services/user.service.ts";
 
 export async function signupUser(
@@ -39,6 +39,17 @@ export async function loginUser(
   }
 }
 
+
+export async function refreshAuth(req: Request, res: Response, next: NextFunction) {
+  const token = req.cookies?.refresh;
+  if (!token) return next(AppError.unauthorized("Not signed in"));
+  const { accessToken, newRefreshToken } = await refreshToken(token);
+  return res
+    .status(200)
+    .cookie(REFRESH_COOKIE, newRefreshToken, cookiesOption)
+    .json({ accessToken, expiresAt: ACCESS_EXPIRES_IN_SECONDS });
+}
+
 export async function logoutUser(
   req: Request,
   res: Response,
@@ -48,7 +59,7 @@ export async function logoutUser(
   console.log(token)
   if (!token) return next(AppError.unauthorized("Not signed in"));
   const { message } = await logout(token);
-  return res.status(200).clearCookie(REFRESH_COOKIE).json({ message });
+  return res.status(200).clearCookie(REFRESH_COOKIE, clearCookieOptions).json({ message });
 }
 
 export async function getUser(req: Request, res: Response, next: NextFunction) {

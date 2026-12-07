@@ -1,12 +1,10 @@
 import { Prisma } from "../../generated/prisma/client.ts";
 import { AppError } from "../common/App-error.ts";
 import type {
-  CreateBookBodyType,
   GetBookInput,
   UpdateBookBodyType,
 } from "../validations/book.validation.ts";
 import prisma from "../utils/prisma.ts";
-import { addAuthor } from "./authors.service.ts";
 
 interface BookBodyType {
   title?: string;
@@ -37,7 +35,11 @@ export async function addBook(id: string, data: BookBodyType) {
       } 
       if(data.mode === "new") {
         const name = data.author?.name!
-        const author = await addAuthor({name})
+        const author = await tx.author.create({
+          data: {
+            name
+          }
+        })
 
         const authorId = author.id;
         const authorName = author.name;

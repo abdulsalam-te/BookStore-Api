@@ -6,11 +6,8 @@ import {
   findBookById,
   updateBook,
 } from "../services/books.service.ts";
-import {
-  CreateBookBody,
-  getBookQuerySchema,
-  UpdateBookBody,
-} from "../validations/book.validation.ts";
+import { getBooksQuerySchema } from "../validations/book.validation.ts";
+
 
 export async function createBook(
   req: Request,
@@ -87,17 +84,8 @@ export async function getBooks(
   next: NextFunction,
 ) {
   try {
-    const input = getBookQuerySchema.safeParse(req.query);
-    if (!input.success)
-      return res.status(400).json({
-        code: "error",
-        message: "Invalid book data",
-        errors: input.error.issues.map((issue) => ({
-          field: issue.path.join("."),
-          message: issue.message,
-        })),
-      });
-    const books = await findAllBooks(input.data);
+    const input = getBooksQuerySchema.parse(req.query);
+    const books = await findAllBooks(input);
     res.status(200).json({
       success: true,
       message: "Books retrived successfully",

@@ -14,10 +14,8 @@ export async function requireAuth(
     return next(AppError.unauthorized("Not signed in"));
 
   const token = auth.slice("Bearer ".length);
-  console.log(token)
   try {
     (req as any).user = verifyAccessToken(token);
-    console.log((req as any).user)
     next();
   } catch (error) {
     next(error);

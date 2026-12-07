@@ -14,8 +14,11 @@ const envSchema = z.object({
 })
 
 const parsed = envSchema.safeParse({
+    PORT: process.env.PORT,
     DATABASE_URL: process.env.DATABASE_URL,
     ACCESS_CODE: process.env.ACCESS_CODE,
+    CORS_ORIGIN: process.env.CORS_ORIGIN,
+    NODE_ENV: process.env.NODE_ENV
     
 })
 

@@ -36,10 +36,14 @@ export const UpdateBookBody = z
   });
 
 
-export const getBookQuerySchema = z.object({
-  limit: z.coerce.number().min(1).max(10).default(10),
+export const getBooksQuerySchema = z.object({
+  limit: z.coerce.number().min(1).max(100).default(10),
   authorId: z.string().trim().optional(),
 });
+
+export const getBookQuery = z.object({
+  id: z.string().trim()
+}) 
 
 export const UpdateBookParams = z.object({
   id: z.coerce.number().int().positive(),
@@ -48,4 +52,4 @@ export const UpdateBookParams = z.object({
 
 export type CreateBookBodyType = z.infer<typeof CreateBookBody>;
 export type UpdateBookBodyType = z.infer<typeof UpdateBookBody>;
-export type GetBookInput = z.infer<typeof getBookQuerySchema>;
+export type GetBookInput = z.infer<typeof getBooksQuerySchema>;

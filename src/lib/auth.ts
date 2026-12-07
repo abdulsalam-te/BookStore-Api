@@ -38,7 +38,7 @@ export type StoredToken = {
 
 
 export function makeAccessToken(payload: Payload){
-  const token = jwt.sign(payload, env.ACCESS_CODE, { expiresIn: "15m"});
+  const token = jwt.sign(payload, env.ACCESS_CODE, { algorithm: "HS256",expiresIn: "15m"});
   return token;
 }
 
