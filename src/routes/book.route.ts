@@ -8,7 +8,7 @@ import {
 } from "../controllers/books.controller.ts";
 import { checkOwnership, requireAuth, requireRole } from "../middleware/auth.ts";
 import { validate } from "../middleware/validate.middleware.ts";
-import { CreateBookBody, getBookQuery, getBooksQuerySchema, UpdateBookBody } from "../validations/book.validation.ts";
+import { CreateBookBody, getBookQuery, UpdateBookBody } from "../validations/book.validation.ts";
 
 const book = Router();
 book.get("/", (req, res) => {
@@ -17,7 +17,7 @@ book.get("/", (req, res) => {
     message: "Welcome to the book API",
   });
 });
-book.get("/all",validate(getBooksQuerySchema, "query"), getBooks);
+book.get("/all", getBooks);
 book.get("/find/:id", validate(getBookQuery, "params"), getBook);
 
 book.use(requireAuth);

@@ -45,10 +45,7 @@ export async function updateAuthor(id: string, data: CreateAuthorBodyType) {
 
     return author;
   } catch (error) {
-    if (error instanceof AppError) {
-      throw error;
-    }
-    throw error;
+     throw error
   }
 }
 

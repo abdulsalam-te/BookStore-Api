@@ -23,9 +23,20 @@ export const errorHandler: ErrorRequestHandler = (
 
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2002")
-      throw AppError.conflict("Resourse alraedy exists");
-    if (err.code === "P2025") throw AppError.notFound("Resoure not found");
-    if (err.code === "P2003") throw AppError.badRequest("Invalid input data");
+      return res.status(409).json({
+        success: false,
+        error: { code: "CONFLICT", message: "Resource already exists" },
+      });
+    if (err.code === "P2025")
+      return res.status(404).json({
+        success: false,
+        error: { code: "NOT_FOUND", message: "Resource not found" },
+      });
+    if (err.code === "P2003")
+      return res.status(400).json({
+        success: false,
+        error: { code: "VALIDATION_ERROR", message: "Invalid input data" },
+      });
   }
   res.status(500).json({
     message: "Internal Server Error",

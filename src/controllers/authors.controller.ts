@@ -62,9 +62,7 @@ export async function DeleteAuthor(req: Request, res: Response, next: NextFuncti
     const id = req.params.id as string;
     try {
         await deleteAuthor(id);
-        res.status(204).json({
-            success: true,
-            message: "Author successfully deleted"})
+        res.status(204).end()
     } catch (error) {
         next(error)
     }
