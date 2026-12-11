@@ -1,18 +1,19 @@
 import express from "express";
 import cookieParser from "cookie-parser";
-import bookRouter from "./routes/book.route.ts";
-import authorRouter from "./routes/author.route.ts";
-import auth from "./routes/auth.route.ts";
-import admin from "./routes/admin.ts";
 import { errorHandler } from "./middleware/error.middleware.ts";
-import { requireAuth } from "./middleware/auth.ts";
-import { getUser } from "./controllers/auth.controller.ts";
 import helmet from "helmet";
+import cors from "cors";
+import { apiLimiter, signinLimiter } from "./config/rate-limit.ts";
+import { requestLogger } from "./middleware/logger.middleware.ts";
+import routes from "./routes/index.ts";
+import { corsOption } from "./config/cors.config.ts";
 
 export function createApp() {
   const app = express();
 
+  app.use(requestLogger)
   app.use(helmet())
+  app.use(cors(corsOption))
   app.use(express.json());
   app.use(cookieParser());
 
@@ -22,12 +23,12 @@ export function createApp() {
         uptime: process.uptime()
     });
   });
+  
+  app.use("/api/v1/auth/signin", signinLimiter);
+  app.use("/api/", apiLimiter)
 
-  app.use("/api/v1/books", bookRouter);
-  app.use("/api/v1/authors", authorRouter);
-  app.use("/api/v1/auth", auth);
-  app.get("/api/v1/user", requireAuth, getUser);
-  app.use("/api/v1/admin", admin);
+app.use("/api/v1", routes)
+  
 
   app.use((_req, res) => res.status(404).json({
     error: {
@@ -39,3 +40,5 @@ export function createApp() {
 
   return app;
 }
+
+

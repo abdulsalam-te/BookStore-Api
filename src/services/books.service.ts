@@ -3,7 +3,7 @@ import { AppError } from "../common/App-error.ts";
 import type {
   GetBookInput,
   UpdateBookBodyType,
-} from "../validations/book.validation.ts";
+} from "../schemas/book.schema.ts";
 import prisma from "../utils/prisma.ts";
 
 interface BookBodyType {
@@ -16,12 +16,12 @@ interface BookBodyType {
   authorId?: string;
 }
 export async function addBook(id: string, data: BookBodyType) {
-  console.log(data)
+  console.log(data);
   try {
     return await prisma.$transaction(async (tx) => {
       let book;
       if (data.mode === "existing") {
-       const bk = await tx.book.create({
+        const bk = await tx.book.create({
           data: {
             title: data.title!,
             price: new Prisma.Decimal(data.price!),
@@ -31,15 +31,14 @@ export async function addBook(id: string, data: BookBodyType) {
         });
 
         book = bk;
-
-      } 
-      if(data.mode === "new") {
-        const name = data.author?.name!
+      }
+      if (data.mode === "new") {
+        const name = data.author?.name!;
         const author = await tx.author.create({
           data: {
-            name
-          }
-        })
+            name,
+          },
+        });
 
         const authorId = author.id;
         const authorName = author.name;

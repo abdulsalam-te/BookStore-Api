@@ -6,9 +6,17 @@ import {
   getBooks,
   updateBookctrl,
 } from "../controllers/books.controller.ts";
-import { checkOwnership, requireAuth, requireRole } from "../middleware/auth.ts";
+import {
+  checkOwnership,
+  requireAuth,
+  requireRole,
+} from "../middleware/auth.ts";
 import { validate } from "../middleware/validate.middleware.ts";
-import { CreateBookBody, getBookQuery, UpdateBookBody } from "../validations/book.validation.ts";
+import {
+  CreateBookBody,
+  getBookQuery,
+  UpdateBookBody,
+} from "../schemas/book.schema.ts";
 
 const book = Router();
 book.get("/", (req, res) => {

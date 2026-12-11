@@ -10,14 +10,13 @@ import {
   CreateBookBody,
   getBooksQuerySchema,
   UpdateBookBody,
-} from "../validations/book.validation.ts";
+} from "../schemas/book.schema.ts";
 
 export async function createBook(
   req: Request,
   res: Response,
   next: NextFunction,
 ) {
-  
   const ownerId = (req as any).user.sub;
   try {
     const book = await addBook(ownerId, req.body);
@@ -72,7 +71,7 @@ export async function deleteBook(
   const id = req.params.id as string;
   try {
     const book = await delBook(id);
-    res.status(204).end()
+    res.status(204).end();
   } catch (error) {
     next(error);
   }
@@ -87,7 +86,7 @@ export async function getBooks(
     const input = getBooksQuerySchema.safeParse(req.query);
     if (!input.success)
       return res.status(400).json({
-        code: "error",
+        success: false,
         message: "Invalid book data",
         errors: input.error.issues.map((issue) => ({
           field: issue.path.join("."),

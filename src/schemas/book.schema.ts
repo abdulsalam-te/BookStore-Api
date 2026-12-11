@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createAuthorBody } from "./author.validation.ts";
+import { createAuthorBody } from "./author.schema.ts";
 import author from "../routes/author.route.ts";
 
 export const CreateBookBody = z
@@ -35,15 +35,14 @@ export const UpdateBookBody = z
     message: "At least one field must be provided",
   });
 
-
 export const getBooksQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10),
   authorId: z.string().trim().optional(),
 });
 
 export const getBookQuery = z.object({
-  id: z.string().trim()
-}) 
+  id: z.string().trim(),
+});
 
 export const UpdateBookParams = z.object({
   id: z.coerce.number().int().positive(),

@@ -1,5 +1,5 @@
 import { AppError } from "../common/App-error.ts";
-import type { CreateAuthorBodyType } from "../validations/author.validation.ts";
+import type { CreateAuthorBodyType } from "../schemas/author.schema.ts";
 import prisma from "../utils/prisma.ts";
 
 export async function addAuthor(data: CreateAuthorBodyType) {
@@ -45,7 +45,7 @@ export async function updateAuthor(id: string, data: CreateAuthorBodyType) {
 
     return author;
   } catch (error) {
-     throw error
+    throw error;
   }
 }
 

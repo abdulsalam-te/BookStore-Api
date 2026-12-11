@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../common/App-error.ts";
 import { logIn, logout, signup } from "../services/auth.service.ts";
 import prisma from "../utils/prisma.ts";
-import { LoginSchema, SignUpSchema } from "../validations/user.validation.ts";
+import { LoginSchema, SignUpSchema } from "../schemas/user.schema.ts";
 import {
   ACCESS_EXPIRES_IN_SECONDS,
   clearCookieOptions,
@@ -36,6 +36,7 @@ export async function loginUser(
       .status(200)
       .cookie(REFRESH_COOKIE, rawRefresh, cookiesOption)
       .json({
+        success: true,
         mess: "Hello",
         accessToken,
         expiresAt: ACCESS_EXPIRES_IN_SECONDS,
@@ -58,7 +59,7 @@ export async function refreshAuth(
     return res
       .status(200)
       .cookie(REFRESH_COOKIE, newRefreshToken, cookiesOption)
-      .json({ accessToken, expiresAt: ACCESS_EXPIRES_IN_SECONDS });
+      .json({ success: true, accessToken, expiresAt: ACCESS_EXPIRES_IN_SECONDS });
   } catch (error) {
     if (error instanceof AppError && error.statusCode === 401) {
       res.clearCookie(REFRESH_COOKIE, clearCookieOptions);
@@ -72,13 +73,13 @@ export async function logoutUser(
   res: Response,
   next: NextFunction,
 ) {
-  const token = req.cookies?.refresh;
-  if (!token) return next(AppError.unauthorized("Not signed in"));
+  const token = req.cookies?.[REFRESH_COOKIE];
+  if (!token) return next(AppError.unauthorized("Already logout"));
   const { message } = await logout(token);
-  return res
-    .status(200)
-    .clearCookie(REFRESH_COOKIE, clearCookieOptions)
-    .json({ message });
+    return res
+      .status(200)
+      .clearCookie(REFRESH_COOKIE, clearCookieOptions)
+      .json({ success: true, message });
 }
 
 export async function getUser(req: Request, res: Response, next: NextFunction) {
