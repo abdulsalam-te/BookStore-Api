@@ -265,7 +265,7 @@ Errors: `400` validation, `401` wrong email or password. The message is the same
 
 #### `POST /api/v1/auth/refresh`
 
-Rotates the refresh token (read from the `refresh` cookie) and returns `{ "success": true, "message": "Token refreshed", "data": { "accessToken": "...", "expiresAt": 900 } }` plus a new `refresh` cookie. Errors: `401` if no valid refresh token.
+Rotates the refresh token (read from the `refresh` cookie) and returns `{ "success": true, "message": "Token refreshed", "data": { "accessToken": "...", "expiresIn": 900 } }` plus a new `refresh` cookie. Errors: `401` if no valid refresh token.
 
 #### `POST /api/v1/auth/logout`
 

@@ -42,7 +42,7 @@ export async function loginUser(
       .json({
         success: true,
         message: "Signed in",
-        data: { accessToken, expiresAt: ACCESS_EXPIRES_IN_SECONDS },
+        data: { accessToken, expiresIn: ACCESS_EXPIRES_IN_SECONDS },
       });
   } catch (error) {
     next(error);
@@ -65,7 +65,7 @@ export async function refreshAuth(
       .json({
         success: true,
         message: "Token refreshed",
-        data: { accessToken, expiresAt: ACCESS_EXPIRES_IN_SECONDS },
+        data: { accessToken, expiresIn: ACCESS_EXPIRES_IN_SECONDS },
       });
   } catch (error) {
     if (error instanceof AppError && error.statusCode === 401) {
