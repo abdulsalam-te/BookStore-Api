@@ -38,7 +38,7 @@ export const errorHandler: ErrorRequestHandler = (
         error: { code: "VALIDATION_ERROR", message: "Invalid input data" },
       });
   }
-  logger.error(err)
+  logger.error(err.message, {stack: err.stack, method: req.method, url: req.url})
   res.status(500).json({
     success: false,
     message: "Internal Server Error",
