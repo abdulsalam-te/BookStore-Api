@@ -9,7 +9,6 @@ export async function requireAuth(
   next: NextFunction,
 ) {
   const auth = req.headers.authorization;
-  console.log(auth)
   if (!auth || !auth?.startsWith("Bearer "))
     return next(AppError.unauthorized("Not signed in"));
 

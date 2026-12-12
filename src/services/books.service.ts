@@ -15,8 +15,7 @@ interface BookBodyType {
   };
   authorId?: string;
 }
-export async function addBook(id: string, data: BookBodyType) {
-  console.log(data);
+export async function addBook(id: string, data: BookBodyType){
   try {
     return await prisma.$transaction(async (tx) => {
       let book;

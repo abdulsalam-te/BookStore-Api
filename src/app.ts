@@ -10,7 +10,7 @@ import { corsOption } from "./config/cors.config.ts";
 
 export function createApp() {
   const app = express();
-
+  
   app.use(requestLogger)
   app.use(helmet())
   app.use(cors(corsOption))

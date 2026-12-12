@@ -112,7 +112,7 @@ cd BookStore-Api
 npm install
 
 cp .env.example .env          # then edit DATABASE_URL and ACCESS_CODE
-npx prisma generate           # generate the Prisma client
+npm run prisma:generate           # generate the Prisma client
 npm run prisma:migrate        # create and apply migrations
 npm run dev                   # http://localhost:4000
 ```
@@ -120,7 +120,7 @@ npm run dev                   # http://localhost:4000
 Check that it works:
 
 ```bash
-curl http://localhost:3000/health
+curl http://localhost:4000/health
 ```
 
 ### Run PostgreSQL with Docker (optional)

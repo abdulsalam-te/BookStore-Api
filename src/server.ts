@@ -1,12 +1,13 @@
 import { createApp } from "./app.ts";
 import { env } from "./config/env.ts";
+import { logger } from "./utils/logger.ts";
 import { connect, disconnect } from "./utils/prisma.ts";
 
 async function start() {
     try{
     await connect();
    const server = createApp().listen(env.PORT, () => {
-        console.log(`Server is running on port ${env.PORT}`);
+    logger.info(`Server is running on port ${env.PORT} [${env.NODE_ENV}]`);
     });
     function shutDown(){
         server.close(async  () => {
