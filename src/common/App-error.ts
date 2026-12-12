@@ -12,7 +12,7 @@ export class AppError extends Error {
   field?: string
 
   static badRequest(message: string, field?: string) {
-    return new AppError(400, "VALIDATION ERROR", message, field);
+    return new AppError(400, "VALIDATION_ERROR", message, field);
   }
 
   static notFound(what = "Resource") {

@@ -20,7 +20,7 @@ export async function createAuthor(
     res.status(201).json({
       success: true,
       message: "Author successfully created",
-      author,
+      data: author,
     });
   } catch (error) {
     next(error);
@@ -37,7 +37,7 @@ export async function getAuthors(
     res.status(200).json({
       success: true,
       message: "Authors successfully retrieved",
-      authors,
+      data: authors,
     });
   } catch (error) {
     next(error);
@@ -55,7 +55,7 @@ export async function getAuthor(
     res.status(200).json({
       success: true,
       message: "Author successfully retrieved",
-      author,
+      data: author,
     });
   } catch (error) {
     next(error);
@@ -73,7 +73,7 @@ export async function UpdateAuthor(
     res.status(200).json({
       success: true,
       message: "Author successfully updated",
-      author: updatedAuthor,
+      data: updatedAuthor,
     });
   } catch (error) {
     next(error);

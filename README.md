@@ -68,8 +68,8 @@ src/
 │   └── validate.middleware.ts # Runs a Zod schema against body / params / query
 ├── routes/                 # One file per resource + index aggregator
 │   ├── index.ts            # Mounts routers under /api/v1
-│   ├── book.route.ts
-│   ├── author.route.ts
+│   ├── books.route.ts
+│   ├── authors.route.ts
 │   ├── auth.route.ts
 │   └── admin.ts
 ├── schemas/                # Zod schemas for params, query and body
@@ -101,7 +101,7 @@ prisma/
 
 ### Prerequisites
 
-- Node.js 22.18
+- Node.js 22.18 or newer
 - PostgreSQL 14 or newer (local install or Docker)
 
 ### Setup
@@ -143,8 +143,7 @@ All variables are validated at startup (`src/config/env.ts`). The server refuses
 | `CORS_ORIGIN` | no | `http://localhost:3000` | Allowed front-end origin |
 | `ACCESS_CODE` | yes | none | JWT signing secret (min 32 characters) |
 
-Never commit `.env`. Commit `.env.example` with placeholder values instead.
-[Code standards](#code-standards)
+
 ## Scripts
 
 | Command | What it does |
@@ -199,7 +198,7 @@ Every error has the same shape:
 | 403 | `FORBIDDEN` | Signed in but not allowed (not the owner, not an admin) |
 | 404 | `NOT_FOUND` | Resource or route does not exist |
 | 409 | `CONFLICT` | Duplicate email |
-| 429 | `RATE_LIMITED` | Too many requests (signin: 10/15min, API: 300/min) |
+| 429 | `RATE_LIMITED` | Too many requests (signin: 10/15min, API: 300/min). **Note:** Response is `{ "error": "Too many attempts - try again later" }` (not standard envelope) |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 
 ### Authentication
@@ -274,7 +273,7 @@ Clears the `refresh` cookie. Returns `200` with `{ "success": true, "message": "
 
 #### `GET /api/v1/user`
 
-Returns the signed-in user: `{ "success": true, "message": "User retrieved", "data": { "id": "...", "email": "...", "name":[Code standards](#code-standards) "...", "role": "..." } }`. Requires `Authorization: Bearer <accessToken>`. Errors: `401`.
+Returns the signed-in user: `{ "success": true, "message": "User retrieved", "data": { "id": "...", "email": "...", "name":"...", "role": "..." } }`. Requires `Authorization: Bearer <accessToken>`. Errors: `401`.
 
 ### Books
 
@@ -336,11 +335,11 @@ Admin only. Returns `204` (no body). Errors: `401`, `403`, `404`.
 
 An author object: `{ "id": "cmxabc123", "name": "Chinua Achebe" }`.
 
-- `GET /api/v1/authors/all` lists authors. Returns `200`.
-- `GET /api/v1/authors/:id` returns one author. Returns `200`.
-- `POST /api/v1/authors/add` body: `{ "name": "..." }` (at least 2 characters). Requires sign-in. Returns `201`.
-- `PATCH /api/v1/authors/update/:id` body: `{ "name": "..." }`. Requires sign-in. Returns `200`.
-- `DELETE /api/v1/authors/delete/:id` Admin only. Returns `204`.
+- `GET /api/v1/authors/all` lists authors. Returns `200` with `{ "success": true, "message": "Authors retrieved", "data": [...] }`.
+- `GET /api/v1/authors/:id` returns one author. Returns `200` with `{ "success": true, "message": "Author retrieved", "data": { ...author } }`.
+- `POST /api/v1/authors/add` body: `{ "name": "..." }` (at least 2 characters). Requires sign-in. Returns `201` with `{ "success": true, "message": "Author created", "data": { ...author } }`.
+- `PATCH /api/v1/authors/update/:id` body: `{ "name": "..." }`. Requires sign-in. Returns `200` with `{ "success": true, "message": "Author updated", "data": { ...author } }`.
+- `DELETE /api/v1/authors/delete/:id` Admin only. Returns `204` (no body).
 
 ### Admin
 

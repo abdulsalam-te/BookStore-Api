@@ -14,9 +14,9 @@ import {
 import { validate } from "../middleware/validate.middleware.ts";
 import {
   CreateBookBody,
-  getQuery,
   UpdateBookBody,
 } from "../schemas/book.schema.ts";
+import { idParams } from "../schemas/common.schema.ts";
 
 const book = Router();
 book.get("/", (req, res) => {
@@ -26,11 +26,11 @@ book.get("/", (req, res) => {
   });
 });
 book.get("/all", getBooks);
-book.get("/find/:id", validate(getQuery, "params"), getBook);
+book.get("/find/:id", validate(idParams, "params"), getBook);
 
 book.use(requireAuth);
 book.post("/new", validate(CreateBookBody), createBook);
 book.patch("/:id", checkOwnership, validate(UpdateBookBody), updateBookctrl);
-book.delete("/:id",validate(getQuery, "params"),requireRole("ADMIN"), deleteBook);
+book.delete("/:id",validate(idParams, "params"),requireRole("ADMIN"), deleteBook);
 
 export default book;

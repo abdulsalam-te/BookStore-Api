@@ -23,7 +23,7 @@ export async function createBook(
     res.status(201).json({
       success: true,
       message: "Book successfully created",
-      book,
+      data: book,
     });
   } catch (error) {
     next(error);
@@ -37,7 +37,7 @@ export async function getBook(req: Request, res: Response, next: NextFunction) {
     res.status(200).json({
       success: true,
       message: "Book successfully retrieved",
-      book,
+      data: book,
     });
   } catch (error) {
     next(error);
@@ -55,7 +55,7 @@ export async function updateBookctrl(
     res.status(200).json({
       success: true,
       message: "Book successfully updated",
-      book,
+      data: book,
     });
   } catch (error) {
     next(error);

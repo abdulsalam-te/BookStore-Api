@@ -19,7 +19,11 @@ export async function signupUser(
 ) {
   try {
     const user = await signup(req.body);
-    return res.status(201).json(user);
+    return res.status(201).json({
+      success: true,
+      message: "Account created",
+      data: user,
+    });
   } catch (error) {
     next(error);
   }
@@ -37,8 +41,8 @@ export async function loginUser(
       .cookie(REFRESH_COOKIE, rawRefresh, cookiesOption)
       .json({
         success: true,
-        accessToken,
-        expiresIn: ACCESS_EXPIRES_IN_SECONDS,
+        message: "Signed in",
+        data: { accessToken, expiresAt: ACCESS_EXPIRES_IN_SECONDS },
       });
   } catch (error) {
     next(error);
@@ -58,7 +62,11 @@ export async function refreshAuth(
     return res
       .status(200)
       .cookie(REFRESH_COOKIE, newRefreshToken, cookiesOption)
-      .json({ success: true, accessToken, expiresAt: ACCESS_EXPIRES_IN_SECONDS });
+      .json({
+        success: true,
+        message: "Token refreshed",
+        data: { accessToken, expiresAt: ACCESS_EXPIRES_IN_SECONDS },
+      });
   } catch (error) {
     if (error instanceof AppError && error.statusCode === 401) {
       res.clearCookie(REFRESH_COOKIE, clearCookieOptions);
@@ -78,14 +86,18 @@ export async function logoutUser(
     return res
       .status(200)
       .clearCookie(REFRESH_COOKIE, clearCookieOptions)
-      .json({ success: true, message });
+      .json({ success: true, message, data: null });
 }
 
 export async function getUser(req: Request, res: Response, next: NextFunction) {
   const userId = (req as any).user.sub;
   if (!userId) return next(AppError.unauthorized("Not signed in"));
   const user = await findUser(userId);
-  return res.status(200).json(user);
+  return res.status(200).json({
+    success: true,
+    message: "User retrieved",
+    data: user,
+  });
 }
 
 export async function booksCount(req: Request, res: Response) {

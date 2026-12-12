@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createAuthorBody } from "./author.schema.ts";
-import author from "../routes/authors.route.ts";
+
 
 export const CreateBookBody = z
   .strictObject({
@@ -38,10 +38,6 @@ export const UpdateBookBody = z
 export const getBooksQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(10),
   authorId: z.string().trim().optional(),
-});
-
-export const getQuery = z.object({
-  id: z.string().trim(),
 });
 
 export const UpdateBookParams = z.object({
