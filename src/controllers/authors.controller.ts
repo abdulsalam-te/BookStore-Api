@@ -15,9 +15,6 @@ export async function createAuthor(
   next: NextFunction,
 ) {
   const name = req.body.name;
-  if (!name) {
-    return res.status(400).json({ message: "Name is required" });
-  }
   try {
     const author = await addAuthor({ name });
     res.status(201).json({

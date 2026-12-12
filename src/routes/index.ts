@@ -1,6 +1,6 @@
 import { Router } from "express";
-import bookRouter from "./book.route.ts";
-import authorRouter from "./author.route.ts";
+import bookRouter from "./books.route.ts";
+import authorRouter from "./authors.route.ts";
 import authRouter from "./auth.route.ts";
 import adminRouter from "./admin.ts";
 import { requireAuth } from "../middleware/auth.ts";

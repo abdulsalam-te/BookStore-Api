@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import type { ErrorRequestHandler } from "express";
 import { AppError } from "../common/App-error.ts";
 import { Prisma } from "../../generated/prisma/client.ts";
+import { logger } from "../utils/logger.ts";
 
 export const errorHandler: ErrorRequestHandler = (
   err: Error,
@@ -9,7 +10,7 @@ export const errorHandler: ErrorRequestHandler = (
   res: Response,
   next: NextFunction,
 ) => {
-  console.error(err);
+  logger.error(err);
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       success: false,

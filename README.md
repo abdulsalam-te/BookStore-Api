@@ -18,7 +18,7 @@ Built with **TypeScript**, **Express 5**, **Prisma 7** and **PostgreSQL**.
 - [Authorization rules](#authorization-rules)
 - [Security](#security)
 - [Testing](#testing)
-- [Code standards](#code-standards)
+
 
 ## Features
 
@@ -28,7 +28,7 @@ Built with **TypeScript**, **Express 5**, **Prisma 7** and **PostgreSQL**.
 - Admin role with a statistics endpoint
 - Request validation with Zod, with clear field-level error messages
 - Pagination and filtering on the book list
-- Consistent JSON response and error format
+- Consistent JSON response envelope: `{ "success": boolean, "message": string, "data"?: any }` / `{ "success": false, "error": { "code": string, "message": string, "field"?: string } }`
 - Layered architecture (routes → controllers → services)
 
 ## Tech stack
@@ -89,7 +89,7 @@ prisma/
 └── migrations/             # SQL migration folders
 ```
 
-**Request flow:** `route → validate → auth → controller → service → database`
+**Request flow:** `route → auth → validate → controller → service → database`
 
 | Layer | Does | Must not |
 |---|---|---|
@@ -101,7 +101,7 @@ prisma/
 
 ### Prerequisites
 
-- Node.js 22.18 or newer (runs TypeScript files directly)
+- Node.js 22.18
 - PostgreSQL 14 or newer (local install or Docker)
 
 ### Setup
@@ -144,17 +144,17 @@ All variables are validated at startup (`src/config/env.ts`). The server refuses
 | `ACCESS_CODE` | yes | none | JWT signing secret (min 32 characters) |
 
 Never commit `.env`. Commit `.env.example` with placeholder values instead.
-
+[Code standards](#code-standards)
 ## Scripts
 
 | Command | What it does |
 |---|---|
+| `npm run prisma:migrate` | Create and apply a new migration (development) |
+| `npm run prisma:generate` | Generate the Prisma client | 
 | `npm run dev` | Start with file watching (tsx watch src/server.ts) |
 | `npm run build` | Compile TypeScript to `dist/` |
 | `npm start` | Run the compiled build |
 | `npm run typecheck` | Type-check without emitting files |
-| `npm run prisma:generate` | Generate the Prisma client |
-| `npm run prisma:migrate` | Create and apply a new migration (development) |
 
 ## API conventions
 
@@ -178,7 +178,7 @@ Every error has the same shape:
 {
   "success": false,
   "error": {
-    "code": "VALIDATION ERROR",
+    "code": "VALIDATION_ERROR",
     "message": "Invalid request data",
     "field": "price"
   }
@@ -194,11 +194,12 @@ Every error has the same shape:
 | 200 | | Read or update succeeded |
 | 201 | | Resource created |
 | 204 | | Delete succeeded |
-| 400 | `VALIDATION ERROR` | Invalid body, params or query |
+| 400 | `VALIDATION_ERROR` | Invalid body, params or query |
 | 401 | `UNAUTHORIZED` | Not signed in, bad credentials, or expired token |
 | 403 | `FORBIDDEN` | Signed in but not allowed (not the owner, not an admin) |
 | 404 | `NOT_FOUND` | Resource or route does not exist |
 | 409 | `CONFLICT` | Duplicate email |
+| 429 | `RATE_LIMITED` | Too many requests (signin: 10/15min, API: 300/min) |
 | 500 | `INTERNAL_ERROR` | Unexpected server error |
 
 ### Authentication
@@ -252,28 +253,28 @@ Send the access token in the `Authorization: Bearer <token>` header on protected
 
 ```json
 // 201 Created
-{ "success": true, ... }
+{ "success": true, "message": "Account created", "data": { "id": "...", "email": "...", "name": "..." } }
 ```
 
 Errors: `400` validation, `409` email already registered.
 
 #### `POST /api/v1/auth/signin`
 
-Body: `{ "email": "...", "password": "..." }`. Returns `{ "success": true, "mess": "Hello", "accessToken": "...", "expiresAt": 900 }` and sets the `refresh` cookie.
+Body: `{ "email": "...", "password": "..." }`. Returns `{ "success": true, "data": { "accessToken": "...", "expiresIn": 900 } }` and sets the `refresh` cookie.
 
 Errors: `400` validation, `401` wrong email or password. The message is the same for both cases so attackers cannot tell which accounts exist.
 
 #### `POST /api/v1/auth/refresh`
 
-Rotates the refresh token (read from the `refresh` cookie) and returns a new `accessToken` plus a new `refresh` cookie. Errors: `401` if no valid refresh token.
+Rotates the refresh token (read from the `refresh` cookie) and returns `{ "success": true, "message": "Token refreshed", "data": { "accessToken": "...", "expiresAt": 900 } }` plus a new `refresh` cookie. Errors: `401` if no valid refresh token.
 
 #### `POST /api/v1/auth/logout`
 
-Clears the `refresh` cookie. Returns `200` with `{ "success": true, "message" }`. Errors: `401` when not signed in.
+Clears the `refresh` cookie. Returns `200` with `{ "success": true, "message": "Logged out", "data": null }`. Errors: `401` when not signed in.
 
 #### `GET /api/v1/user`
 
-Returns the signed-in user: `{ "id", "email", "name", "role" }`. Requires `Authorization: Bearer <accessToken>`. Errors: `401`.
+Returns the signed-in user: `{ "success": true, "message": "User retrieved", "data": { "id": "...", "email": "...", "name":[Code standards](#code-standards) "...", "role": "..." } }`. Requires `Authorization: Bearer <accessToken>`. Errors: `401`.
 
 ### Books
 
@@ -321,15 +322,15 @@ Returns `200` with the book. Errors: `404` if not found.
 
 `ownerId` is **never** accepted from the client. It is set from the signed-in user's JWT token. Unknown fields are rejected with `400`.
 
-Returns `201` with the new book. Errors: `400`, `401`.
+Returns `201` with `{ "success": true, "message": "Book created", "data": { ...book } }`. Errors: `400`, `401`.
 
 #### `PATCH /api/v1/books/:id`
 
-Body: any of `title`, `price`, `authorId` (at least one). Ownership cannot be transferred. Accessible by the book's owner or an admin. Returns `200` with the updated book. Errors: `400`, `401`, `403` (not the owner or an admin), `404`.
+Body: any of `title`, `price`, `authorId` (at least one). Ownership cannot be transferred. Accessible by the book's owner or an admin. Returns `200` with `{ "success": true, "message": "Book updated", "data": { ...book } }`. Errors: `400`, `401`, `403` (not the owner or an admin), `404`.
 
 #### `DELETE /api/v1/books/:id`
 
-Admin only. Returns `204`. Errors: `401`, `403`, `404`.
+Admin only. Returns `204` (no body). Errors: `401`, `403`, `404`.
 
 ### Authors
 
@@ -425,12 +426,46 @@ The first admin must be created by inserting a User row with `role: "ADMIN"` dir
 
 No test suite is configured in this repository.
 
-## Code standards
+## Runnable example
 
-- **Naming:** files `kebab-case` with a layer suffix (`books.service.ts`); functions and variables `camelCase`; types and classes `PascalCase`; database models `PascalCase` singular
-- **Errors:** services throw `AppError`; only the central error handler writes error responses
-- **Async:** Express 5 forwards rejected promises to the error handler, so controllers do not need `try/catch`
-- **Types:** the signed-in user is attached to `req.user` as `any`; no dedicated `types/express.d.ts` augmentation
-- **Logging:** Winston is used for request logging and error output; logs are written to console and `logs/` files
-- **Commits:** short, imperative messages (`Add ownership check to book delete`)
-- **Before pushing:** `npm run typecheck && npm run prisma:generate`
+Start the API (see [Getting started](#getting-started)) and run:
+
+```bash
+# 1. Health check
+curl http://localhost:4000/health
+
+# 2. Sign up
+curl -X POST http://localhost:4000/api/v1/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"email":"alice@example.com","password":"secret123","name":"Alice"}'
+
+# 3. Sign in (returns accessToken, sets refresh cookie)
+curl -X POST http://localhost:4000/api/v1/auth/signin \
+  -H "Content-Type: application/json" \
+  -d '{"email":"alice@example.com","password":"secret123"}' -c cookies.txt
+
+# 4. Use access token for protected route
+curl -X GET http://localhost:4000/api/v1/user \
+  -H "Authorization: Bearer <ACCESS_TOKEN_FROM_STEP_3>"
+
+# 5. Create a book (requires sign-in)
+curl -X POST http://localhost:4000/api/v1/books/new \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -d '{"title":"Things Fall Apart","price":12.99,"mode":"new","author":{"name":"Chinua Achebe"}}'
+
+# 6. List books
+curl "http://localhost:4000/api/v1/books/all?limit=5"
+
+# 7. Refresh token (uses refresh cookie from step 3)
+curl -X POST http://localhost:4000/api/v1/auth/refresh \
+  -b cookies.txt
+
+# 8. Logout
+curl -X POST http://localhost:4000/api/v1/auth/logout \
+  -b cookies.txt
+```
+
+Replace `<ACCESS_TOKEN>` with the token from the signin response. The `-c cookies.txt` / `-b cookies.txt` flags handle the `refresh` cookie automatically.
+
+

@@ -14,7 +14,7 @@ import {
 import { validate } from "../middleware/validate.middleware.ts";
 import {
   CreateBookBody,
-  getBookQuery,
+  getQuery,
   UpdateBookBody,
 } from "../schemas/book.schema.ts";
 
@@ -26,11 +26,11 @@ book.get("/", (req, res) => {
   });
 });
 book.get("/all", getBooks);
-book.get("/find/:id", validate(getBookQuery, "params"), getBook);
+book.get("/find/:id", validate(getQuery, "params"), getBook);
 
 book.use(requireAuth);
 book.post("/new", validate(CreateBookBody), createBook);
 book.patch("/:id", checkOwnership, validate(UpdateBookBody), updateBookctrl);
-book.delete("/:id", requireRole("ADMIN"), deleteBook);
+book.delete("/:id",validate(getQuery, "params"),requireRole("ADMIN"), deleteBook);
 
 export default book;

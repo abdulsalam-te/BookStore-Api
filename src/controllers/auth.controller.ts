@@ -37,9 +37,8 @@ export async function loginUser(
       .cookie(REFRESH_COOKIE, rawRefresh, cookiesOption)
       .json({
         success: true,
-        mess: "Hello",
         accessToken,
-        expiresAt: ACCESS_EXPIRES_IN_SECONDS,
+        expiresIn: ACCESS_EXPIRES_IN_SECONDS,
       });
   } catch (error) {
     next(error);
